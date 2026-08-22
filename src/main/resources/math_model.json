@@ -1,0 +1,27 @@
+{
+  "game_configuration": {
+    "matrix": {
+      "columns": 3,
+      "rows": 3
+    },
+    "bet_cost": 10
+  },
+  "symbols": [
+    { "id": "WILD", "name": "Wild", "payout_for_3": 50 },
+    { "id": "SEVEN", "name": "Red Seven", "payout_for_3": 20 },
+    { "id": "BAR", "name": "Bar", "payout_for_3": 10 },
+    { "id": "CHERRY", "name": "Cherry", "payout_for_3": 5 }
+  ],
+  "paylines": [
+    { "id": 1, "name": "Top Row", "positions": [ {"column": 0, "row": 0}, {"column": 1, "row": 0}, {"column": 2, "row": 0} ] },
+    { "id": 2, "name": "Middle Row", "positions": [ {"column": 0, "row": 1}, {"column": 1, "row": 1}, {"column": 2, "row": 1} ] },
+    { "id": 3, "name": "Bottom Row", "positions": [ {"column": 0, "row": 2}, {"column": 1, "row": 2}, {"column": 2, "row": 2} ] },
+    { "id": 4, "name": "Diagonal Down", "positions": [ {"column": 0, "row": 0}, {"column": 1, "row": 1}, {"column": 2, "row": 2} ] },
+    { "id": 5, "name": "Diagonal Up", "positions": [ {"column": 0, "row": 2}, {"column": 1, "row": 1}, {"column": 2, "row": 0} ] }
+  ],
+  "reel_strips": {
+    "0": [ "WILD", "CHERRY", "BAR", "SEVEN", "CHERRY", "BAR", "CHERRY", "SEVEN", "BAR", "CHERRY" ],
+    "1": [ "SEVEN", "WILD", "CHERRY", "BAR", "CHERRY", "SEVEN", "BAR", "CHERRY", "BAR", "SEVEN" ],
+    "2": [ "BAR", "CHERRY", "SEVEN", "WILD", "BAR", "CHERRY", "SEVEN", "BAR", "CHERRY", "SEVEN" ]
+  }
+}

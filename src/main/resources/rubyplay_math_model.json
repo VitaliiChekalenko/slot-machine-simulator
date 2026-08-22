@@ -1,0 +1,329 @@
+{
+  "game_configuration": {
+    "matrix": {
+      "columns": 3,
+      "rows": 3
+    },
+    "bet_cost": 10
+  },
+  "symbols": [
+    {
+      "id": "W1",
+      "name": "Wild",
+      "payout_for_3": 2000
+    },
+    {
+      "id": "H1",
+      "name": "Seven",
+      "payout_for_3": 800
+    },
+    {
+      "id": "H2",
+      "name": "Bell",
+      "payout_for_3": 500
+    },
+    {
+      "id": "H3",
+      "name": "Bar",
+      "payout_for_3": 80
+    },
+    {
+      "id": "L1",
+      "name": "Banana",
+      "payout_for_3": 50
+    },
+    {
+      "id": "L2",
+      "name": "Orange",
+      "payout_for_3": 20
+    },
+    {
+      "id": "L3",
+      "name": "Plum",
+      "payout_for_3": 15
+    },
+    {
+      "id": "L4",
+      "name": "Cherry",
+      "payout_for_3": 10
+    },
+    {
+      "id": "SCA",
+      "name": "Scatter",
+      "payout_for_3": 200
+    }
+  ],
+  "paylines": [
+    {
+      "id": 1,
+      "name": "Top Row",
+      "positions": [
+        {
+          "column": 0,
+          "row": 0
+        },
+        {
+          "column": 1,
+          "row": 0
+        },
+        {
+          "column": 2,
+          "row": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Middle Row",
+      "positions": [
+        {
+          "column": 0,
+          "row": 1
+        },
+        {
+          "column": 1,
+          "row": 1
+        },
+        {
+          "column": 2,
+          "row": 1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Bottom Row",
+      "positions": [
+        {
+          "column": 0,
+          "row": 2
+        },
+        {
+          "column": 1,
+          "row": 2
+        },
+        {
+          "column": 2,
+          "row": 2
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Diagonal Down",
+      "positions": [
+        {
+          "column": 0,
+          "row": 0
+        },
+        {
+          "column": 1,
+          "row": 1
+        },
+        {
+          "column": 2,
+          "row": 2
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Diagonal Up",
+      "positions": [
+        {
+          "column": 0,
+          "row": 2
+        },
+        {
+          "column": 1,
+          "row": 1
+        },
+        {
+          "column": 2,
+          "row": 0
+        }
+      ]
+    }
+  ],
+  "reel_strips": {
+    "0": [
+      "L4",
+      "L3",
+      "L2",
+      "SCA",
+      "H2",
+      "H2",
+      "H2",
+      "L1",
+      "L1",
+      "L1",
+      "H3",
+      "H1",
+      "H2",
+      "L2",
+      "L2",
+      "L2",
+      "W1",
+      "L3",
+      "L3",
+      "L3",
+      "H3",
+      "H3",
+      "H3",
+      "L4",
+      "L4",
+      "L4",
+      "H3",
+      "L1",
+      "L2",
+      "L4",
+      "SCA",
+      "L3",
+      "L3",
+      "L3",
+      "H3",
+      "L1",
+      "L2",
+      "L3",
+      "SCA",
+      "L2",
+      "L2",
+      "L2",
+      "L2",
+      "H3",
+      "H3",
+      "H3",
+      "L4",
+      "L4",
+      "L4",
+      "SCA",
+      "L1",
+      "L1",
+      "L1",
+      "H1",
+      "L2",
+      "L2",
+      "L2",
+      "SCA",
+      "L3",
+      "L3",
+      "L3"
+    ],
+    "1": [
+      "L4",
+      "L3",
+      "L2",
+      "SCA",
+      "H2",
+      "H2",
+      "H2",
+      "L1",
+      "L1",
+      "L1",
+      "H3",
+      "H1",
+      "H2",
+      "L2",
+      "L2",
+      "L2",
+      "W1",
+      "L3",
+      "L3",
+      "L3",
+      "H3",
+      "H3",
+      "H3",
+      "L4",
+      "L4",
+      "L4",
+      "H3",
+      "L1",
+      "L2",
+      "L4",
+      "SCA",
+      "L3",
+      "L3",
+      "L3",
+      "H3",
+      "L1",
+      "L2",
+      "L3",
+      "SCA",
+      "L2",
+      "L4",
+      "H3",
+      "H3",
+      "H3",
+      "SCA",
+      "L2",
+      "L2",
+      "L2",
+      "L2",
+      "SCA",
+      "L3",
+      "L3",
+      "L3",
+      "H1",
+      "L4",
+      "L4",
+      "L4",
+      "L3"
+    ],
+    "2": [
+      "L4",
+      "L3",
+      "L2",
+      "SCA",
+      "H2",
+      "H2",
+      "H2",
+      "L1",
+      "L1",
+      "L1",
+      "H3",
+      "H1",
+      "H2",
+      "L2",
+      "L2",
+      "L2",
+      "W1",
+      "L3",
+      "L3",
+      "L3",
+      "H3",
+      "H3",
+      "H3",
+      "L4",
+      "L4",
+      "L4",
+      "H3",
+      "L1",
+      "L2",
+      "L4",
+      "H3",
+      "L3",
+      "L3",
+      "L3",
+      "H3",
+      "L1",
+      "L2",
+      "L3",
+      "SCA",
+      "L2",
+      "H2",
+      "H3",
+      "H3",
+      "H3",
+      "L2",
+      "L2",
+      "L2",
+      "L1",
+      "L1",
+      "SCA",
+      "L2",
+      "L2",
+      "L2",
+      "L1"
+    ]
+  }
+}

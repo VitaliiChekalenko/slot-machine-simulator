@@ -15,72 +15,82 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @DisplayName("Domain Models Specification Tests")
 class DomainModelTest {
 
-    @Nested
-    @DisplayName("Coordinate Tests")
-    class CoordinateTests {
-        @ParameterizedTest
-        @CsvSource({
-                "2, 1",
-                "0, 0",
-                "5, 10",
-                "6, 7"
-        })
-        @DisplayName("Valid Coordinates")
-        void validCoordinates(int x, int y) {
-            SlotCoordinate slot = SlotCoordinate.of(x, y);
+    private static final Symbol WILD = Symbol.wild("WILD", "Wild Joker", 50);
+    private static final Symbol SEVEN = Symbol.of("SEVEN", "Red Seven", 20);
+    private static final Symbol BAR = Symbol.of("BAR", "Bar", 10);
+    private static final Symbol CHERRY = Symbol.of("CHERRY", "Cherry", 5);
+    private static final Symbol SCATTER = Symbol.scatter("SCA", "Scatter Star", 200);
 
-            assertThat(slot.column()).isEqualTo(x);
-            assertThat(slot.row()).isEqualTo(y);
-            assertThat(slot.toString()).contains("col=" + x, "row=" + y);
+    @Nested
+    @DisplayName("SlotCoordinate Tests")
+    class CoordinateTests {
+
+        @ParameterizedTest(name = "Coordinate ({0}, {1}) should be valid")
+        @CsvSource({
+                "0, 0",
+                "2, 1",
+                "5, 10",
+                "100, 200"
+        })
+        @DisplayName("Should create valid coordinate instances")
+        void validCoordinates(int col, int row) {
+            SlotCoordinate coord = SlotCoordinate.of(col, row);
+            assertThat(coord.column()).isEqualTo(col);
+            assertThat(coord.row()).isEqualTo(row);
+            assertThat(coord.toString()).contains("col=" + col, "row=" + row);
         }
 
-        @ParameterizedTest
+        @ParameterizedTest(name = "Coordinate ({0}, {1}) should throw IllegalArgumentException")
         @CsvSource({
-                "-1,  0, 'Column index cannot be negative'",
-                " 0, -1, 'Row index cannot be negative'",
-                "-5, -5, 'Column index cannot be negative'"
+                "-1, 0",
+                "0, -1",
+                "-5, -10"
         })
-        @DisplayName("Invalid Coordinates")
-        void invalidCoordinates(int x, int y, String expectedMessage) {
-            assertThatThrownBy(() -> SlotCoordinate.of(x, y))
+        @DisplayName("Should reject negative coordinate values")
+        void negativeCoordinates(int col, int row) {
+            assertThatThrownBy(() -> SlotCoordinate.of(col, row))
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining(expectedMessage);
+                    .hasMessageContaining("cannot be negative");
         }
     }
 
     @Nested
     @DisplayName("Symbol Tests")
     class SymbolTests {
+
         @Test
-        @DisplayName("Should correctly hold payouts, wild/scatter properties, and maintain immutability")
-        void symbolPropertiesAndImmutability() {
-            Symbol wild = Symbol.wild("WILD", "Wild Joker", 50);
-            assertThat(wild.getId()).isEqualTo("WILD");
-            assertThat(wild.getName()).isEqualTo("Wild Joker");
-            assertThat(wild.isWild()).isTrue();
-            assertThat(wild.isScatter()).isFalse();
-            assertThat(wild.getPayout(3)).isEqualTo(50);
-            assertThat(wild.payoutFor3()).isEqualTo(50);
-            assertThat(wild.getPayout(4)).isZero();
+        @DisplayName("Should correctly identify Wild, Scatter, and standard symbol properties")
+        void symbolProperties() {
+            assertThat(WILD.isWild()).isTrue();
+            assertThat(WILD.isScatter()).isFalse();
+            assertThat(WILD.getPayout(3)).isEqualTo(50);
+            assertThat(WILD.payoutFor3()).isEqualTo(50);
+            assertThat(WILD.getPayout(4)).isZero();
 
-            Symbol regular = Symbol.of("SEVEN", "Red Seven", 20);
-            assertThat(regular.isWild()).isFalse();
-            assertThat(regular.isScatter()).isFalse();
-            assertThat(regular.getPayout(3)).isEqualTo(20);
+            assertThat(SEVEN.isWild()).isFalse();
+            assertThat(SEVEN.isScatter()).isFalse();
+            assertThat(SEVEN.getPayout(3)).isEqualTo(20);
 
-            Symbol scatter = Symbol.scatter("SCA", "Scatter Star", 200);
-            assertThat(scatter.isScatter()).isTrue();
-            assertThat(scatter.isWild()).isFalse();
-            assertThat(scatter.payoutFor3()).isEqualTo(200);
+            assertThat(SCATTER.isScatter()).isTrue();
+            assertThat(SCATTER.isWild()).isFalse();
+            assertThat(SCATTER.payoutFor3()).isEqualTo(200);
         }
 
         @Test
-        @DisplayName("Should reject invalid symbol configuration")
+        @DisplayName("Should enforce immutability on payouts map")
+        void immutablePayouts() {
+            Map<Integer, Long> payouts = WILD.getPayouts();
+            assertThatThrownBy(() -> payouts.put(4, 100L))
+                    .isInstanceOf(UnsupportedOperationException.class);
+        }
+
+        @Test
+        @DisplayName("Should reject invalid symbol ID")
         void invalidSymbolCreation() {
             assertThatThrownBy(() -> new Symbol(null, "Name", Map.of(), false, false))
                     .isInstanceOf(NullPointerException.class);
 
-            assertThatThrownBy(() -> new Symbol(" ", "Name", Map.of(), false, false))
+            assertThatThrownBy(() -> new Symbol("   ", "Name", Map.of(), false, false))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -88,79 +98,107 @@ class DomainModelTest {
     @Nested
     @DisplayName("GridMatrix Tests")
     class GridMatrixTests {
+
         @Test
-        @DisplayName("Should validate dimensions and coordinate bounds")
-        void gridMatrixValidation() {
+        @DisplayName("Should correctly instantiate standard 3x3 matrix")
+        void standardMatrix() {
             GridMatrix matrix = GridMatrix.standard3x3();
             assertThat(matrix.columns()).isEqualTo(3);
             assertThat(matrix.rows()).isEqualTo(3);
             assertThat(matrix.totalCells()).isEqualTo(9);
+            assertThat(matrix.toString()).isEqualTo("3x3");
+        }
 
-            assertThat(matrix.contains(0, 0)).isTrue();
-            assertThat(matrix.contains(2, 2)).isTrue();
-            assertThat(matrix.contains(3, 0)).isFalse();
-            assertThat(matrix.contains(0, 3)).isFalse();
-            assertThat(matrix.contains(-1, 0)).isFalse();
-
-            assertThat(matrix.contains(SlotCoordinate.of(1, 1))).isTrue();
-            assertThat(matrix.contains(null)).isFalse();
+        @ParameterizedTest(name = "Indices ({0}, {1}) containment on 3x3 matrix -> {2}")
+        @CsvSource({
+                "0, 0, true",
+                "1, 1, true",
+                "2, 2, true",
+                "3, 0, false",
+                "0, 3, false",
+                "-1, 0, false",
+                "0, -1, false"
+        })
+        @DisplayName("Should validate matrix boundary containment by indices")
+        void containmentByIndices(int col, int row, boolean expected) {
+            GridMatrix matrix = GridMatrix.standard3x3();
+            assertThat(matrix.contains(col, row)).isEqualTo(expected);
         }
 
         @Test
-        @DisplayName("Should validate incorrect coordinate values.")
-        void gridMatrixThrowException() {
-            assertThatThrownBy(() -> new GridMatrix(0, 3))
-                    .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> new GridMatrix(3, -1))
+        @DisplayName("Should validate matrix boundary containment by SlotCoordinate")
+        void containmentByCoordinate() {
+            GridMatrix matrix = GridMatrix.standard3x3();
+            assertThat(matrix.contains(SlotCoordinate.of(0, 0))).isTrue();
+            assertThat(matrix.contains(SlotCoordinate.of(2, 2))).isTrue();
+            assertThat(matrix.contains(SlotCoordinate.of(1, 2))).isTrue();
+            assertThat(matrix.contains(SlotCoordinate.of(3, 0))).isFalse();
+            assertThat(matrix.contains(SlotCoordinate.of(0, 3))).isFalse();
+            assertThat(matrix.contains((SlotCoordinate) null)).isFalse();
+        }
+
+        @ParameterizedTest(name = "Invalid dimensions ({0}, {1}) should throw IllegalArgumentException")
+        @CsvSource({
+                "0, 3",
+                "3, 0",
+                "-1, 3",
+                "3, -1"
+        })
+        @DisplayName("Should reject non-positive matrix dimensions")
+        void invalidDimensions(int cols, int rows) {
+            assertThatThrownBy(() -> new GridMatrix(cols, rows))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
     @Nested
-    @DisplayName("Reels Tests")
+    @DisplayName("Reel Tests")
     class ReelTests {
-        @Test
-        @DisplayName("Should wrap cyclically for arbitrary indices and provide correct window")
-        void cyclicWrapping() {
-            Symbol s0 = Symbol.of("WILD", "Wild", 50);
-            Symbol s1 = Symbol.of("SEVEN", "Seven", 20);
-            Symbol s2 = Symbol.of("BAR", "Bar", 10);
-            Symbol s3 = Symbol.of("CHERRY", "Cherry", 5);
 
-            Reel reel = Reel.of(0, List.of(s0, s1, s2, s3));
+        private final Reel reel = Reel.of(0, List.of(WILD, SEVEN, BAR, CHERRY));
+
+        @Test
+        @DisplayName("Should return correct strip size")
+        void stripSize() {
             assertThat(reel.size()).isEqualTo(4);
+            assertThat(reel.getReelIndex()).isZero();
+        }
 
-            assertThat(reel.getSymbolAt(0)).isEqualTo(s0);
-            assertThat(reel.getSymbolAt(3)).isEqualTo(s3);
-
-            assertThat(reel.getSymbolAt(4)).isEqualTo(s0);
-            assertThat(reel.getSymbolAt(5)).isEqualTo(s1);
-            assertThat(reel.getSymbolAt(9)).isEqualTo(s1);
-
-            assertThat(reel.getSymbolAt(-1)).isEqualTo(s3);
-            assertThat(reel.getSymbolAt(-4)).isEqualTo(s0);
+        @ParameterizedTest(name = "Index {0} should map to symbol index {1}")
+        @CsvSource({
+                "0, WILD",
+                "1, SEVEN",
+                "2, BAR",
+                "3, CHERRY",
+                "4, WILD",    // 4 mod 4 = 0
+                "5, SEVEN",   // 5 mod 4 = 1
+                "9, SEVEN",   // 9 mod 4 = 1
+                "-1, CHERRY", // -1 mod 4 = 3
+                "-4, WILD"    // -4 mod 4 = 0
+        })
+        @DisplayName("Should wrap cyclically for arbitrary indices")
+        void cyclicWrapping(int index, String expectedSymbolId) {
+            assertThat(reel.getSymbolAt(index).getId()).isEqualTo(expectedSymbolId);
         }
 
         @Test
-        @DisplayName("Window extraction.")
-        void WindowExtraction() {
-            Symbol s0 = Symbol.of("WILD", "Wild", 100);
-            Symbol s1 = Symbol.of("SEVEN", "Seven", 50);
-            Symbol s2 = Symbol.of("BAR", "Bar", 20);
-            Symbol s3 = Symbol.of("CHERRY", "Cherry", 10);
-            Reel reel = Reel.of(0, List.of(s0, s1, s2, s3));
-
+        @DisplayName("Should extract correct contiguous visible window with wrapping")
+        void windowExtraction() {
+            // Stop at 3 (CHERRY) with 3 rows -> returns CHERRY (3), WILD (0), SEVEN (1)
             List<Symbol> window = reel.getWindow(3, 3);
-            assertThat(window).containsExactly(s3, s0, s1);
+            assertThat(window).containsExactly(CHERRY, WILD, SEVEN);
         }
 
         @Test
-        @DisplayName("Should reject empty or null symbols list")
-        void invalidReelStrip() {
+        @DisplayName("Should reject invalid reel strip parameters")
+        void invalidReel() {
             assertThatThrownBy(() -> new Reel(0, List.of()))
                     .isInstanceOf(IllegalArgumentException.class);
 
-            assertThatThrownBy(() -> new Reel(-1, List.of(Symbol.of("A", "A", 10))))
+            assertThatThrownBy(() -> new Reel(-1, List.of(WILD)))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            assertThatThrownBy(() -> reel.getWindow(0, 0))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -168,84 +206,79 @@ class DomainModelTest {
     @Nested
     @DisplayName("Payline Tests")
     class PaylineTests {
+
+        private Payline createStandardTopRow() {
+            return Payline.of(1, "Top Row",
+                    SlotCoordinate.of(0, 0), SlotCoordinate.of(1, 0), SlotCoordinate.of(2, 0));
+        }
+
         @Test
         @DisplayName("Should hold ordered coordinates and validate against grid matrix")
-        void paylineValidation() {
-            Payline payline = createPayline();
+        void paylineProperties() {
+            Payline payline = createStandardTopRow();
 
             assertThat(payline.getId()).isEqualTo(1);
             assertThat(payline.getName()).isEqualTo("Top Row");
             assertThat(payline.length()).isEqualTo(3);
+            assertThat(payline.getPosition(0)).isEqualTo(SlotCoordinate.of(0, 0));
             assertThat(payline.getPosition(1)).isEqualTo(SlotCoordinate.of(1, 0));
+            assertThat(payline.getPosition(2)).isEqualTo(SlotCoordinate.of(2, 0));
+
+            assertThat(payline.isValidForMatrix(GridMatrix.standard3x3())).isTrue();
+            assertThat(payline.isValidForMatrix(new GridMatrix(2, 2))).isFalse();
         }
 
         @Test
-        @DisplayName("")
-        void paylineMatrixValidation() {
-            Payline payline = createPayline();
+        @DisplayName("Should reject invalid payline configuration")
+        void invalidPayline() {
+            assertThatThrownBy(() -> new Payline(0, "Invalid", List.of(SlotCoordinate.of(0, 0))))
+                    .isInstanceOf(IllegalArgumentException.class);
 
-            GridMatrix matrix3x3 = GridMatrix.standard3x3();
-            assertThat(payline.isValidForMatrix(matrix3x3)).isTrue();
-
-            GridMatrix matrix2x2 = new GridMatrix(2, 2);
-            assertThat(payline.isValidForMatrix(matrix2x2)).isFalse();
-        }
-
-        private Payline createPayline() {
-            return Payline.of(1, "Top Row",
-                    SlotCoordinate.of(0, 0),
-                    SlotCoordinate.of(1, 0),
-                    SlotCoordinate.of(2, 0));
+            assertThatThrownBy(() -> new Payline(1, "Empty", List.of()))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
     @Nested
     @DisplayName("Paytable Tests")
     class PaytableTests {
+
+        private final Paytable paytable = Paytable.of(WILD, SEVEN, BAR, SCATTER);
+
         @Test
         @DisplayName("Should register symbols and support case-insensitive payout lookups")
         void paytableLookups() {
-            Symbol wild = Symbol.wild("WILD", "Wild", 50);
-            Symbol seven = Symbol.of("SEVEN", "Seven", 20);
-            Symbol bar = Symbol.of("BAR", "Bar", 10);
-            Symbol scatter = Symbol.scatter("SCA", "Scatter", 200);
-
-            Paytable paytable = Paytable.of(wild, seven, bar, scatter);
-
             assertThat(paytable.symbolCount()).isEqualTo(4);
             assertThat(paytable.getPayout("WILD", 3)).isEqualTo(50);
             assertThat(paytable.getPayout("seven", 3)).isEqualTo(20);
             assertThat(paytable.getPayout("BAR", 3)).isEqualTo(10);
             assertThat(paytable.getPayout("UNKNOWN", 3)).isZero();
 
-            assertThat(paytable.findWildSymbol()).contains(wild);
-            assertThat(paytable.findScatterSymbol()).contains(scatter);
+            assertThat(paytable.findWildSymbol()).contains(WILD);
+            assertThat(paytable.findScatterSymbol()).contains(SCATTER);
         }
     }
 
     @Nested
     @DisplayName("GridOutcome Tests")
     class GridOutcomeTests {
+
         @Test
         @DisplayName("Should build 2D grid matrix and format visual ASCII grid")
-        void gridOutcomeVisualFormatting() {
+        void gridOutcomeProperties() {
             GridMatrix matrix = GridMatrix.standard3x3();
-            Symbol w = Symbol.wild("WILD", "Wild", 50);
-            Symbol s = Symbol.of("SEVEN", "Seven", 20);
-            Symbol b = Symbol.of("BAR", "Bar", 10);
-
             Symbol[][] grid = new Symbol[][]{
-                    {w, s, b},
-                    {s, w, b},
-                    {b, s, w}
+                    {WILD, SEVEN, BAR},
+                    {SEVEN, WILD, BAR},
+                    {BAR, SEVEN, WILD}
             };
             int[] stops = new int[]{0, 5, 8};
 
             GridOutcome outcome = new GridOutcome(matrix, grid, stops);
             assertThat(outcome.getColumns()).isEqualTo(3);
             assertThat(outcome.getRows()).isEqualTo(3);
-            assertThat(outcome.getSymbol(0, 0)).isEqualTo(w);
-            assertThat(outcome.getSymbol(SlotCoordinate.of(1, 1))).isEqualTo(w);
+            assertThat(outcome.getSymbol(0, 0)).isEqualTo(WILD);
+            assertThat(outcome.getSymbol(SlotCoordinate.of(1, 1))).isEqualTo(WILD);
             assertThat(outcome.getStopPosition(2)).isEqualTo(8);
 
             String visual = outcome.toVisualGrid();
@@ -256,23 +289,21 @@ class DomainModelTest {
     @Nested
     @DisplayName("GameConfiguration Tests")
     class GameConfigurationTests {
+
         @Test
         @DisplayName("Should successfully construct complete configuration via Builder")
         void buildCompleteConfiguration() {
-            Symbol w = Symbol.wild("WILD", "Wild", 50);
-            Symbol s = Symbol.of("SEVEN", "Seven", 20);
-
-            Reel r0 = Reel.of(0, List.of(w, s));
-            Reel r1 = Reel.of(1, List.of(s, w));
-            Reel r2 = Reel.of(2, List.of(w, s));
+            Reel r0 = Reel.of(0, List.of(WILD, SEVEN));
+            Reel r1 = Reel.of(1, List.of(SEVEN, WILD));
+            Reel r2 = Reel.of(2, List.of(WILD, SEVEN));
 
             Payline p1 = Payline.of(1, "Middle", SlotCoordinate.of(0, 1), SlotCoordinate.of(1, 1), SlotCoordinate.of(2, 1));
 
             GameConfiguration config = GameConfiguration.builder()
                     .matrix(3, 3)
                     .betCost(10)
-                    .addSymbol(w)
-                    .addSymbol(s)
+                    .addSymbol(WILD)
+                    .addSymbol(SEVEN)
                     .addPayline(p1)
                     .addReelStrip(r0)
                     .addReelStrip(r1)
@@ -291,27 +322,28 @@ class DomainModelTest {
         @Test
         @DisplayName("Should reject mismatched reel count or out-of-bounds paylines")
         void invalidGameConfigurations() {
-            Symbol w = Symbol.wild("WILD", "Wild", 50);
-            Reel r0 = Reel.of(0, List.of(w));
+            Reel r0 = Reel.of(0, List.of(WILD));
 
+            // Reel count mismatch (1 reel for 3 columns)
             assertThatThrownBy(() -> GameConfiguration.builder()
                     .matrix(3, 3)
                     .betCost(10)
-                    .addSymbol(w)
+                    .addSymbol(WILD)
                     .addReelStrip(r0)
                     .build())
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("Reel strips count 1 must match matrix columns 3");
 
-            Payline badPayline = Payline.of(1, "Billy", SlotCoordinate.of(5, 5));
+            // Out-of-bounds payline
+            Payline badPayline = Payline.of(1, "Out of bounds", SlotCoordinate.of(5, 5));
             assertThatThrownBy(() -> GameConfiguration.builder()
                     .matrix(3, 3)
                     .betCost(10)
-                    .addSymbol(w)
+                    .addSymbol(WILD)
                     .addPayline(badPayline)
                     .addReelStrip(r0)
-                    .addReelStrip(Reel.of(1, List.of(w)))
-                    .addReelStrip(Reel.of(2, List.of(w)))
+                    .addReelStrip(Reel.of(1, List.of(WILD)))
+                    .addReelStrip(Reel.of(2, List.of(WILD)))
                     .build())
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("contains coordinates out of matrix bounds");
