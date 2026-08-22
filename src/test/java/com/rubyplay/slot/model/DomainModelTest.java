@@ -22,7 +22,8 @@ class DomainModelTest {
         @CsvSource({
                 "2, 1",
                 "0, 0",
-                "5, 10"
+                "5, 10",
+                "6, 7"
         })
         @DisplayName("Valid Coordinates")
         void validCoordinates(int x, int y) {
