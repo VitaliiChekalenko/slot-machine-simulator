@@ -39,12 +39,4 @@ public final class ThreadLocalRandomAdapter implements RandomNumberGenerator {
         }
         return ThreadLocalRandom.current().nextInt(origin, bound);
     }
-
-    @Override
-    public void nextInts(int[] bounds, int[] target) {
-        ThreadLocalRandom current = ThreadLocalRandom.current();
-        for (int i = 0; i < target.length; i++) {
-            target[i] = current.nextInt(bounds[i]);
-        }
-    }
 }

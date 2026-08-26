@@ -10,7 +10,8 @@
     {
       "id": "W1",
       "name": "Wild",
-      "payout_for_3": 2000
+      "payout_for_3": 2000,
+      "is_wild": true
     },
     {
       "id": "H1",
@@ -50,7 +51,8 @@
     {
       "id": "SCA",
       "name": "Scatter",
-      "payout_for_3": 200
+      "payout_for_3": 200,
+      "is_scatter": true
     }
   ],
   "paylines": [

@@ -105,12 +105,8 @@ public final class GameConfiguration {
     }
 
     /**
-     * Validate data.
-     * @param matrix .
-     * @param betCost .
-     * @param symbols .
-     * @param paylines .
-     * @param reels .
+     * Fail-fast structural validation of all constructor inputs: null checks, positive bet,
+     * non-empty symbols, and reel count matching the matrix column count.
      */
     private void validateData(GridMatrix matrix, long betCost,
                                 List<Symbol> symbols, List<Payline> paylines,
@@ -141,8 +137,7 @@ public final class GameConfiguration {
     }
 
     /**
-     * vValidate paylines.
-     * @param paylines
+     * Ensures every payline's coordinates fit inside the configured matrix bounds.
      */
     private void validatePaylines(List<Payline> paylines) {
         for (Payline payline : paylines) {

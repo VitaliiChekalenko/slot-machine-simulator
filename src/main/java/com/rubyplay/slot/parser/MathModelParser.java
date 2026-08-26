@@ -152,17 +152,33 @@ public class MathModelParser {
                 payouts.put(3, sDto.payoutFor3());
             }
 
-            boolean isWild = Boolean.TRUE.equals(sDto.isWild())
-                    || id.equalsIgnoreCase("WILD")
-                    || id.equalsIgnoreCase("W1");
-
-            boolean isScatter = Boolean.TRUE.equals(sDto.isScatter())
-                    || id.equalsIgnoreCase("SCA")
-                    || id.equalsIgnoreCase("SCATTER");
-
-            symbols.add(new Symbol(id, name, payouts, isWild, isScatter));
+            symbols.add(new Symbol(id, name, payouts, resolveWild(sDto), resolveScatter(sDto)));
         }
         return symbols;
+    }
+
+    /**
+     * Resolves Wild semantics for a symbol. The explicit {@code is_wild} JSON flag is
+     * authoritative; the ID-based convention ({@code WILD}/{@code W1}) is only a fallback
+     * for legacy models that predate the flag. This is the single place in the codebase
+     * where that convention lives.
+     */
+    private boolean resolveWild(SymbolDto dto) {
+        if (dto.isWild() != null) {
+            return dto.isWild();
+        }
+        return dto.id().equalsIgnoreCase("WILD") || dto.id().equalsIgnoreCase("W1");
+    }
+
+    /**
+     * Resolves Scatter semantics for a symbol — same authority order as {@link #resolveWild}:
+     * explicit {@code is_scatter} flag first, {@code SCA}/{@code SCATTER} naming as legacy fallback.
+     */
+    private boolean resolveScatter(SymbolDto dto) {
+        if (dto.isScatter() != null) {
+            return dto.isScatter();
+        }
+        return dto.id().equalsIgnoreCase("SCA") || dto.id().equalsIgnoreCase("SCATTER");
     }
 
     private Map<String, Symbol> buildSymbolRegistry(List<Symbol> symbols) {

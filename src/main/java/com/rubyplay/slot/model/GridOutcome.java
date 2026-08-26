@@ -9,7 +9,7 @@ import java.util.Objects;
  * Stored internally as a 2D array of {@link Symbol} instances indexed as {@code [column][row]}.
  * </p>
  */
-public final class GridOutcome {
+public final class GridOutcome implements SymbolGrid {
 
     private final GridMatrix matrix;
     private final Symbol[][] grid;
@@ -31,23 +31,35 @@ public final class GridOutcome {
 
         this.grid = new Symbol[matrix.columns()][matrix.rows()];
 
-        validateSymbols(matrix, grid);
+        copyAndValidateSymbols(matrix, grid);
 
         this.stopPositions = Arrays.copyOf(stopPositions, stopPositions.length);
     }
 
     /**
-     * Validate symbols;
+     * Copies the source grid into the internal defensive copy, rejecting malformed columns
+     * and null cells.
+     *
+     * <p><b>Hot-path note:</b> error messages are built only on the failure branch.
+     * The previous implementation passed {@code String.format(...)} straight into
+     * {@code Objects.requireNonNull}, which evaluated the format eagerly for every cell
+     * of every constructed grid — millions of needless allocations per simulation.</p>
      */
-    private void validateSymbols(GridMatrix matrix, Symbol[][] grid) {
+    private void copyAndValidateSymbols(GridMatrix matrix, Symbol[][] grid) {
+        int rows = matrix.rows();
         for (int c = 0; c < matrix.columns(); c++) {
-            if (grid[c] == null || grid[c].length != matrix.rows()) {
+            Symbol[] column = grid[c];
+            if (column == null || column.length != rows) {
                 throw new IllegalArgumentException(
-                        String.format("Column %d row count does not match matrix rows %d", c, matrix.rows()));
+                        "Column " + c + " row count does not match matrix rows " + rows);
             }
-            for (int r = 0; r < matrix.rows(); r++) {
-                this.grid[c][r] = Objects.requireNonNull(grid[c][r],
-                        String.format("Symbol at (col=%d, row=%d) cannot be null", c, r));
+            for (int r = 0; r < rows; r++) {
+                Symbol symbol = column[r];
+                if (symbol == null) {
+                    throw new NullPointerException(
+                            "Symbol at (col=" + c + ", row=" + r + ") cannot be null");
+                }
+                this.grid[c][r] = symbol;
             }
         }
     }
@@ -105,6 +117,18 @@ public final class GridOutcome {
     public Symbol getSymbol(SlotCoordinate coordinate) {
         Objects.requireNonNull(coordinate, "Coordinate cannot be null");
         return getSymbol(coordinate.column(), coordinate.row());
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Fast accessor for the evaluation hot path: relies on the array's own bounds
+     * check instead of re-validating against the matrix. Use {@link #getSymbol(int, int)}
+     * when a descriptive out-of-bounds message is preferred.</p>
+     */
+    @Override
+    public Symbol symbolAt(int column, int row) {
+        return grid[column][row];
     }
 
     public int[] getStopPositions() {

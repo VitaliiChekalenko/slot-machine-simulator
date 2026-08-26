@@ -38,13 +38,6 @@ class RandomNumberGeneratorTest {
             int val = rng.nextInt(10, 20);
             assertThat(val).isBetween(10, 19);
         }
-
-        int[] bounds = new int[]{10, 20, 30};
-        int[] targets = new int[3];
-        rng.nextInts(bounds, targets);
-        assertThat(targets[0]).isBetween(0, 9);
-        assertThat(targets[1]).isBetween(0, 19);
-        assertThat(targets[2]).isBetween(0, 29);
     }
 
     @Test
