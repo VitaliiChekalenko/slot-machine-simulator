@@ -30,20 +30,4 @@ public interface RandomNumberGenerator {
         }
         return origin + nextInt(bound - origin);
     }
-
-    /**
-     * Fills the {@code target} array with pseudorandom integers, where each index {@code i}
-     * is bounded by {@code bounds[i]}.
-     * <p>
-     * Designed for high-throughput zero-allocation spin generation.
-     * </p>
-     *
-     * @param bounds Array of upper bounds for each dimension.
-     * @param target Pre-allocated array to receive the random stop indices.
-     */
-    default void nextInts(int[] bounds, int[] target) {
-        for (int i = 0; i < target.length; i++) {
-            target[i] = nextInt(bounds[i]);
-        }
-    }
 }

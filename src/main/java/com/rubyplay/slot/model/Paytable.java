@@ -18,7 +18,7 @@ public final class Paytable {
     private final Symbol scatterSymbol;
 
     /**
-     * Constructs a paytable from a collection of symbols.
+     * Constructs a paytable from a collection of symbols with fail-fast configuration checks.
      *
      * @param symbols Registered symbols.
      */
@@ -33,11 +33,25 @@ public final class Paytable {
 
         for (Symbol symbol : symbols) {
             Objects.requireNonNull(symbol, "Symbol in paytable cannot be null");
-            map.put(symbol.getId().toUpperCase(), symbol);
-            if (symbol.isWild() && wild == null) {
+            Symbol previous = map.put(symbol.getId().toUpperCase(), symbol);
+            if (previous != null) {
+                throw new IllegalArgumentException(
+                        "Duplicate symbol ID in paytable (case-insensitive): " + symbol.getId());
+            }
+            if (symbol.isWild()) {
+                if (wild != null) {
+                    throw new IllegalArgumentException(
+                            "Paytable supports exactly one Wild symbol, found both '"
+                                    + wild.getId() + "' and '" + symbol.getId() + "'");
+                }
                 wild = symbol;
             }
-            if (symbol.isScatter() && scatter == null) {
+            if (symbol.isScatter()) {
+                if (scatter != null) {
+                    throw new IllegalArgumentException(
+                            "Paytable supports exactly one Scatter symbol, found both '"
+                                    + scatter.getId() + "' and '" + symbol.getId() + "'");
+                }
                 scatter = symbol;
             }
         }

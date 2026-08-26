@@ -41,12 +41,15 @@ public final class Symbol {
     }
 
     /**
-     * Convenience factory for standard 3-of-a-kind paying symbol.
+     * Convenience factory for a standard (regular) 3-of-a-kind paying symbol.
+     *
+     * <p>Deliberately does <b>not</b> guess Wild/Scatter semantics from the ID string —
+     * game semantics belong to the math model (see {@code is_wild}/{@code is_scatter}
+     * in the JSON schema), not to naming conventions. Use {@link #wild} or
+     * {@link #scatter} to create special symbols explicitly.</p>
      */
     public static Symbol of(String id, String name, long payoutFor3) {
-        boolean wild = id.equalsIgnoreCase("WILD") || id.equalsIgnoreCase("W1");
-        boolean scatter = id.equalsIgnoreCase("SCA") || id.equalsIgnoreCase("SCATTER");
-        return new Symbol(id, name, Map.of(3, payoutFor3), wild, scatter);
+        return new Symbol(id, name, Map.of(3, payoutFor3), false, false);
     }
 
     /**
